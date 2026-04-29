@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Kamen Rider Battle</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: linear-gradient(#000, #111);
+      font-family: Arial;
+    }
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// Player (Zi-O Style)
+let player = {
+  x: 100,
+  y: canvas.height - 150,
+  width: 80,
+  height: 120,
+  color: "magenta",
+  hp: 100
+};
+
+// Enemy
+let enemy = {
+  x: canvas.width - 200,
+  y: canvas.height - 150,
+  width: 80,
+  height: 120,
+  color: "red",
+  hp: 100
+};
+
+// Movement
+let keys = {};
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+// Attack
+function attack() {
+  if (Math.abs(player.x - enemy.x) < 100) {
+    enemy.hp -= 10;
+  }
+}
+
+document.addEventListener("keypress", e => {
+  if (e.code === "Space") attack();
+});
+
+// Game loop
+function update() {
+  // movement
+  if (keys["a"]) player.x -= 5;
+  if (keys["d"]) player.x += 5;
+
+  // enemy simple AI
+  if (enemy.x > player.x) enemy.x -= 2;
+  else enemy.x += 2;
+
+  draw();
+  requestAnimationFrame(update);
+}
+
+// Draw
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // player
+  ctx.fillStyle = player.color;
+  ctx.fillRect(player.x, player.y, player.width, player.height);
+
+  // enemy
+  ctx.fillStyle = enemy.color;
+  ctx.fillRect(enemy.x, enemy.y, enemy.width, enemy.height);
+
+  // HP
+  ctx.fillStyle = "white";
+  ctx.fillText("Player HP: " + player.hp, 20, 30);
+  ctx.fillText("Enemy HP: " + enemy.hp, canvas.width - 150, 30);
+}
+
+update();
+</script>
+
+</body>
+</html>
